@@ -1,0 +1,42 @@
+direction right
+
+api-payroll-end-user [icon: user]
+api-customer-end-user [icon: user]
+
+DockerEngine [icon: aws-vpc] {
+  DockerNetwork-DMZ{
+    ms-api-gateway [icon: nginx]
+  }
+  DockerNetwork-Payroll {
+    ms-employees-get [icon: spring]
+    ms-employees-post [icon: spring]
+    ms-employees-put [icon: spring]
+    ms-employees-delete [icon: spring]
+    ms-employees-patch [icon: spring]
+  }
+  DockerNetwork-Database{
+    ms-payroll-database [icon: mysql]
+    ms-payroll-volume [icon: database]
+  }
+  DockerNetwork-Customer{
+    ms-customers [icon: express]
+  }
+}
+
+// relations
+
+api-payroll-end-user   - ms-api-gateway : /api/vx/employees
+api-customer-end-user   - ms-api-gateway : /api/vx/customers
+ms-api-gateway - DockerNetwork-Customer: "[all verbs], 3000"
+ms-api-gateway - ms-employees-get : get,8080
+ms-api-gateway - ms-employees-post : post,8080
+ms-api-gateway - ms-employees-put : put,8080
+ms-api-gateway - ms-employees-delete : delete,8080
+ms-api-gateway - ms-employees-patch : patch,8080
+ms-employees-get - DockerNetwork-Database: 3306
+ms-employees-post - DockerNetwork-Database: 3306
+ms-employees-put - ms-payroll-database: 3306
+ms-employees-delete - ms-payroll-database: 3306
+ms-employees-patch - ms-payroll-database: 3306
+
+ms-payroll-database - ms-payroll-volume
